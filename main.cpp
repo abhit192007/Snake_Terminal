@@ -20,6 +20,22 @@ enum class Dir
     Right
 };
 
+void moveCursorToTop()
+{
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    COORD topLeft = {0, 0};
+    SetConsoleCursorPosition(console, topLeft);
+}
+
+void setCursorVisible(bool visible)
+{
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO info;
+    GetConsoleCursorInfo(console, &info);
+    info.bVisible = visible;
+    SetConsoleCursorInfo(console, &info);
+}
+
 int main()
 {
     Point head = {10, 5};
@@ -28,8 +44,11 @@ int main()
 
     cout << "Press q to exit : \n";
 
+    setCursorVisible(false);
+    system("cls");
     while (running)
     {
+        moveCursorToTop();
         string frame;
         for (int y = 0; y <= ht + 1; y++)
         {
@@ -55,7 +74,7 @@ int main()
             frame += '\n';
         }
 
-        cout << frame << "\n";
+        cout << frame;
         if (_kbhit())
         {
             char key = _getch();
@@ -95,6 +114,6 @@ int main()
         }
         Sleep(200);
     }
-
+    setCursorVisible(true);
     cout << "Game exited....\n";
 }
