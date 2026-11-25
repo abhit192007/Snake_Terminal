@@ -36,13 +36,18 @@ void setCursorVisible(bool visible)
     SetConsoleCursorInfo(console, &info);
 }
 
+bool HitsWall(Point p)
+{
+    if (p.x <= 0 || p.x >= wid + 1 || p.y <= 0 || p.y >= ht + 1)
+        return true;
+    return false;
+}
+
 int main()
 {
     Point head = {10, 5};
     bool running = true;
     Dir dir = Dir::Right;
-
-    cout << "Press q to exit : \n";
 
     setCursorVisible(false);
     system("cls");
@@ -94,6 +99,7 @@ int main()
                 break;
             case 'q':
                 running = false;
+                cout << "Game ended\n";
                 break;
             }
         }
@@ -112,8 +118,14 @@ int main()
             head.x++;
             break;
         }
+        if (HitsWall(head))
+        {
+            running = false;
+            cout << "Game Over You Crashedd\n";
+        }
         Sleep(200);
     }
     setCursorVisible(true);
-    cout << "Game exited....\n";
+    cout << "Press any key to exit...";
+    _getch();
 }
