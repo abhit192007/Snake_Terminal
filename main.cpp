@@ -1,5 +1,6 @@
 #include <bits/stdc++.h>
 #include <conio.h>
+#include <windows.h>
 
 using namespace std;
 
@@ -11,10 +12,19 @@ struct Point
     int x, y;
 };
 
+enum class Dir
+{
+    Up,
+    Down,
+    Left,
+    Right
+};
+
 int main()
 {
     Point head = {10, 5};
     bool running = true;
+    Dir dir = Dir::Right;
 
     cout << "Press q to exit : \n";
 
@@ -46,26 +56,44 @@ int main()
         }
 
         cout << frame << "\n";
-
-        char key = _getch();
-        switch (tolower(key))
+        if (_kbhit())
         {
-        case 'w':
+            char key = _getch();
+            switch (tolower(key))
+            {
+            case 'w':
+                dir = Dir::Up;
+                break;
+            case 'a':
+                dir = Dir::Left;
+                break;
+            case 's':
+                dir = Dir::Down;
+                break;
+            case 'd':
+                dir = Dir::Right;
+                break;
+            case 'q':
+                running = false;
+                break;
+            }
+        }
+        switch (dir)
+        {
+        case Dir::Up:
             head.y--;
             break;
-        case 'a':
-            head.x--;
-            break;
-        case 's':
+        case Dir::Down:
             head.y++;
             break;
-        case 'd':
+        case Dir::Left:
+            head.x--;
+            break;
+        case Dir::Right:
             head.x++;
             break;
-        case 'q':
-            running = false;
-            break;
         }
+        Sleep(200);
     }
 
     cout << "Game exited....\n";
