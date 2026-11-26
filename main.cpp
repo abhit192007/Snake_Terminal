@@ -4,8 +4,8 @@
 
 using namespace std;
 
-const int wid = 20;
-const int ht = 10;
+const int wid = 15;
+const int ht = 15;
 
 struct Point
 {
@@ -17,6 +17,11 @@ bool operator==(const Point &a, const Point &b)
     if (a.x == b.x && a.y == b.y)
         return true;
     return false;
+}
+
+bool operator!=(const Point &a, const Point &b)
+{
+    return !(a == b);
 }
 
 enum class Dir
@@ -50,18 +55,28 @@ bool HitsWall(Point p)
     return false;
 }
 
-Point spawnFood(Point head, mt19937 &rng)
+bool isOnSnake(deque<Point> &snake, Point food)
+{
+    for (Point x : snake)
+    {
+        if (food == x)
+            return true;
+    }
+    return false;
+}
+
+Point spawnFood(deque<Point> &snake, mt19937 &rng)
 {
     uniform_int_distribution<int> randX(1, wid);
     uniform_int_distribution<int> randY(1, ht);
 
     Point food = {randX(rng), randY(rng)};
-    if (food == head)
-        food = spawnFood(head, rng);
+    if (isOnSnake(snake, food))
+        food = spawnFood(snake, rng);
     return food;
 }
 
-string buildFrame(Point head, Point food, int score)
+string buildFrame(deque<Point> &snake, Point food, int score)
 {
     string frame;
     for (int y = 0; y <= ht + 1; y++)
@@ -70,23 +85,27 @@ string buildFrame(Point head, Point food, int score)
         {
             if (y == 0 || y == ht + 1)
             {
-                frame += '#';
+                frame += "##";
             }
             else if (x == 0 || x == wid + 1)
             {
-                frame += '#';
+                frame += "##";
             }
-            else if (x == head.x && y == head.y)
+            else if (x == snake.front().x && y == snake.front().y)
             {
-                frame += 'O';
+                frame += "@@";
+            }
+            else if (isOnSnake(snake, {x, y}))
+            {
+                frame += "oo";
             }
             else if (x == food.x && y == food.y)
             {
-                frame += '*';
+                frame += "**";
             }
             else
             {
-                frame += ' ';
+                frame += "  ";
             }
         }
         frame += '\n';
@@ -97,7 +116,9 @@ string buildFrame(Point head, Point food, int score)
 
 int main()
 {
-    Point head = {10, 5};
+    deque<Point> snake;
+    snake.push_back({10, 5});
+    Point head = snake.front();
     bool running = true;
     Dir dir = Dir::Right;
 
@@ -107,12 +128,12 @@ int main()
 
     setCursorVisible(false);
     system("cls");
-    food = spawnFood(head, rng);
+    food = spawnFood(snake, rng);
 
     while (running)
     {
         moveCursorToTop();
-        string frame = buildFrame(head, food, score);
+        string frame = buildFrame(snake, food, score);
         cout << frame;
         if (_kbhit())
         {
@@ -152,20 +173,40 @@ int main()
             head.x++;
             break;
         }
+
+        if (isOnSnake(snake, head))
+        {
+            running = false;
+            cout << "Game Over!! You Ran into Yourself\n";
+        }
+
         if (HitsWall(head))
         {
             running = false;
-            cout << "Game Over You Crashedd\n";
+            cout << "Game Over!! You Crashedd\n";
         }
+
         if (head == food)
         {
             score += 10;
-            food = spawnFood(head, rng);
+            snake.push_front(head);
+            food = spawnFood(snake, rng);
         }
+        else if (head != food)
+        {
+            snake.push_front(head);
+            snake.pop_back();
+        }
+
         Sleep(200);
     }
 
     setCursorVisible(true);
-    cout << "Press any key to exit...";
-    _getch();
+    cout << "Press q to exit...";
+    while (true)
+    {
+        char key = _getch();
+        if (tolower(key) == 'q')
+            break;
+    }
 }
