@@ -38,6 +38,30 @@ enum class GameResult
     quit
 };
 
+int loadHighScore()
+{
+    ifstream fin("HighScore.txt");
+    int score = 0;
+    fin >> score;
+    return score;
+}
+
+void saveHighScore(int score)
+{
+    ofstream fout("HighScore.txt");
+    fout << score;
+}
+
+void updateHighScore(int score)
+{
+    if (score > loadHighScore())
+    {
+        cout << "\nNEW HIGH SCOREE !!!\n";
+        saveHighScore(score);
+        cout << "\nUpdated High Score : " + to_string(loadHighScore()) + "\n";
+    }
+}
+
 void moveCursorToTop()
 {
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -82,7 +106,7 @@ Point spawnFood(deque<Point> &snake, mt19937 &rng)
     return food;
 }
 
-string buildFrame(deque<Point> &snake, Point food, int score)
+string buildFrame(deque<Point> &snake, Point food, int &score)
 {
     string frame;
     for (int y = 0; y <= ht + 1; y++)
@@ -117,6 +141,8 @@ string buildFrame(deque<Point> &snake, Point food, int score)
         frame += '\n';
     }
     frame += "Score : " + to_string(score) + "\n";
+    frame += "HIGH SCORE : " + to_string(loadHighScore()) + "\n";
+
     return frame;
 }
 
@@ -189,29 +215,36 @@ GameResult PlayGame(mt19937 &rng)
 
         if (HitsWall(head))
         {
-            cout << "Game Over!! You Crashedd\n";
-            return GameResult::Crashed;
-        }
-
-        if (isOnSnake(snake, head))
-        {
-            cout << "Game Over!! You Ran into Yourself\n";
+            cout << "\nGame Over!! You Crashedd\n";
+            updateHighScore(score);
             return GameResult::Crashed;
         }
 
         if (head == food)
         {
             score += 10;
+            if (isOnSnake(snake, head))
+            {
+                cout << "\nGame Over!! You Ran into Yourself\n";
+                updateHighScore(score);
+                return GameResult::Crashed;
+            }
             snake.push_front(head);
             food = spawnFood(snake, rng);
         }
         else if (head != food)
         {
-            snake.push_front(head);
             snake.pop_back();
+            if (isOnSnake(snake, head))
+            {
+                cout << "\nGame Over!! You Ran into Yourself\n";
+                updateHighScore(score);
+                return GameResult::Crashed;
+            }
+            snake.push_front(head);
         }
 
-        Sleep(200);
+        Sleep(max(60, 200 - score));
     }
 }
 
@@ -223,11 +256,11 @@ int main()
     {
         if (Result == GameResult::quit)
             break;
-        cout << "Press r to restart and q to exitt !!!\n";
+        cout << "\nPress r to restart and q to exitt !!!\n";
         char choice = _getch();
-        if (choice == 'r')
+        if (tolower(choice) == 'r')
             Result = PlayGame(rng);
-        if (choice == 'q')
+        if (tolower(choice) == 'q')
             break;
     }
 }
