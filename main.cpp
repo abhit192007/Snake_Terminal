@@ -114,6 +114,11 @@ string buildFrame(deque<Point> &snake, Point food, int score)
     return frame;
 }
 
+bool isOpposite(Dir a, Dir b)
+{
+    return (a == Dir::Right && b == Dir::Left || a == Dir::Left && b == Dir::Right || a == Dir::Up && b == Dir::Down || a == Dir::Down && b == Dir::Up);
+}
+
 int main()
 {
     deque<Point> snake;
@@ -121,6 +126,7 @@ int main()
     Point head = snake.front();
     bool running = true;
     Dir dir = Dir::Right;
+    Dir temp = dir;
 
     Point food = {0, 0};
     int score = 0;
@@ -138,25 +144,28 @@ int main()
         if (_kbhit())
         {
             char key = _getch();
+
             switch (tolower(key))
             {
             case 'w':
-                dir = Dir::Up;
+                temp = Dir::Up;
                 break;
             case 'a':
-                dir = Dir::Left;
+                temp = Dir::Left;
                 break;
             case 's':
-                dir = Dir::Down;
+                temp = Dir::Down;
                 break;
             case 'd':
-                dir = Dir::Right;
+                temp = Dir::Right;
                 break;
             case 'q':
                 running = false;
                 cout << "Game ended\n";
                 break;
             }
+            if (!isOpposite(temp, dir))
+                dir = temp;
         }
         switch (dir)
         {
