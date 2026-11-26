@@ -32,6 +32,12 @@ enum class Dir
     Right
 };
 
+enum class GameResult
+{
+    Crashed,
+    quit
+};
+
 void moveCursorToTop()
 {
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -116,27 +122,25 @@ string buildFrame(deque<Point> &snake, Point food, int score)
 
 bool isOpposite(Dir a, Dir b)
 {
-    return (a == Dir::Right && b == Dir::Left || a == Dir::Left && b == Dir::Right || a == Dir::Up && b == Dir::Down || a == Dir::Down && b == Dir::Up);
+    return ((a == Dir::Right && b == Dir::Left) || (a == Dir::Left && b == Dir::Right) || (a == Dir::Up && b == Dir::Down) || (a == Dir::Down && b == Dir::Up));
 }
 
-int main()
+GameResult PlayGame(mt19937 &rng)
 {
     deque<Point> snake;
     snake.push_back({10, 5});
     Point head = snake.front();
-    bool running = true;
     Dir dir = Dir::Right;
     Dir temp = dir;
-
     Point food = {0, 0};
     int score = 0;
-    mt19937 rng(random_device{}());
 
     setCursorVisible(false);
     system("cls");
+
     food = spawnFood(snake, rng);
 
-    while (running)
+    while (true)
     {
         moveCursorToTop();
         string frame = buildFrame(snake, food, score);
@@ -160,8 +164,8 @@ int main()
                 temp = Dir::Right;
                 break;
             case 'q':
-                running = false;
                 cout << "Game ended\n";
+                return GameResult::quit;
                 break;
             }
             if (!isOpposite(temp, dir))
@@ -183,16 +187,16 @@ int main()
             break;
         }
 
-        if (isOnSnake(snake, head))
-        {
-            running = false;
-            cout << "Game Over!! You Ran into Yourself\n";
-        }
-
         if (HitsWall(head))
         {
-            running = false;
             cout << "Game Over!! You Crashedd\n";
+            return GameResult::Crashed;
+        }
+
+        if (isOnSnake(snake, head))
+        {
+            cout << "Game Over!! You Ran into Yourself\n";
+            return GameResult::Crashed;
         }
 
         if (head == food)
@@ -209,13 +213,21 @@ int main()
 
         Sleep(200);
     }
+}
 
-    setCursorVisible(true);
-    cout << "Press q to exit...";
+int main()
+{
+    mt19937 rng(random_device{}());
+    GameResult Result = PlayGame(rng);
     while (true)
     {
-        char key = _getch();
-        if (tolower(key) == 'q')
+        if (Result == GameResult::quit)
+            break;
+        cout << "Press r to restart and q to exitt !!!\n";
+        char choice = _getch();
+        if (choice == 'r')
+            Result = PlayGame(rng);
+        if (choice == 'q')
             break;
     }
 }
